@@ -1,0 +1,7 @@
+{
+  "name": "pro_fi",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
