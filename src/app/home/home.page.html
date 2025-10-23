@@ -1,20 +1,85 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>
-      Blank
+      Cámara & Ubicación
     </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
+      <ion-title size="large">Cámara & Ubicación</ion-title>
     </ion-toolbar>
   </ion-header>
 
   <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <ion-button expand="block" color="primary" (click)="takePhoto()">Tomar foto</ion-button>
+    <ion-button expand="block" color="secondary" (click)="pickFromGallery()">Elegir desde galería</ion-button>
+
+    <div style="margin-top:16px">
+      <ion-button expand="block" color="tertiary" (click)="getCurrentLocation()" [disabled]="locationLoading">
+        <ion-icon slot="start" name="locate"></ion-icon>
+        {{ locationLoading ? 'Obteniendo ubicación...' : 'Obtener ubicación actual' }}
+      </ion-button>
+
+      <div *ngIf="locationLoading" style="margin-top:8px">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <div *ngIf="latitude !== null && longitude !== null" style="margin-top:12px">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Ubicación actual</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p><strong>Latitud:</strong> {{ latitude }}</p>
+            <p><strong>Longitud:</strong> {{ longitude }}</p>
+            <div style="display:flex; gap:8px; margin-top:8px">
+              <ion-button size="small" color="primary" (click)="openInMaps(latitude, longitude)">Ver en mapa</ion-button>
+              <ion-button size="small" color="success" (click)="saveCurrentLocation()">Guardar ubicación</ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Ubicaciones guardadas</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-button size="small" color="medium" (click)="getSavedLocations()">Actualizar lista</ion-button>
+          <div *ngIf="savedLocations && savedLocations.length === 0" style="margin-top:8px">
+            <p>No hay ubicaciones guardadas.</p>
+          </div>
+          <ion-list *ngIf="savedLocations && savedLocations.length > 0" style="margin-top:8px">
+            <ion-item *ngFor="let loc of savedLocations; let i = index">
+              <ion-label>
+                <h3>{{ loc.lat }} , {{ loc.lng }}</h3>
+                <p style="font-size:12px; color:var(--ion-color-medium)">{{ loc.timestamp }}</p>
+              </ion-label>
+              <ion-button fill="outline" slot="end" size="small" (click)="openInMaps(loc.lat, loc.lng)">Ver en mapa</ion-button>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div *ngIf="photoWebPath" class="photo-preview" style="margin-top:16px">
+      <ion-card>
+        <img [src]="photoWebPath" alt="Foto tomada" style="width:100%; height:auto; display:block" />
+        <ion-card-content>
+          <p>Foto mostrada desde el dispositivo.</p>
+          <ion-button expand="block" color="success" (click)="downloadPhoto()">Descargar foto</ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div *ngIf="!photoWebPath" style="margin-top:16px">
+      <strong>Sin foto aún</strong>
+      <p>Use los botones arriba para tomar o seleccionar una foto.</p>
+    </div>
   </div>
 </ion-content>
